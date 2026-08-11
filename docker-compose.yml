@@ -1,0 +1,43 @@
+# Self-hosted platforms, each capped to match CognoDB Cloud's free (c0) tier:
+# 0.5 vCPU, 256 MB RAM. Storage is left to the host disk but each dataset is
+# small enough (~500k relationships) that 1 GB is never approached.
+#
+# Neo4j AuraDB Free and CognoDB Cloud are both managed free tiers reached over
+# the network directly (see .env) — they are not part of this compose file.
+#
+# Usage: docker compose up -d
+#        docker compose down -v   # wipe volumes between clean benchmark runs
+
+services:
+  memgraph:
+    image: memgraph/memgraph:2.18.1
+    ports:
+      - "7687:7687"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    command: ["--memory-limit=200"]  # MB, leaves headroom under the 256M cgroup cap
+
+  arangodb:
+    image: arangodb:3.12.2
+    ports:
+      - "8529:8529"
+    environment:
+      ARANGO_ROOT_PASSWORD: changeme
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  falkordb:
+    image: falkordb/falkordb:v4.4.2
+    ports:
+      - "6379:6379"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
